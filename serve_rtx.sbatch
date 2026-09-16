@@ -16,6 +16,8 @@
 set -euo pipefail
 unset SLURM_MEM_PER_CPU SLURM_MEM_PER_GPU
 module load apptainer/1.4.0
+# Context length. 262144 is the checkpoint's max_position_embeddings; going
+# beyond it would need RoPE/YaRN scaling that this checkpoint does not ship.
 # Optional MTP speculative decoding; off by default to keep the validated serving default.
 mtp_args=()
 if [[ "${QWEN_MTP_TOKENS:-0}" != "0" ]]; then
@@ -46,7 +48,7 @@ srun --kill-on-bad-exit=1 apptainer exec --nv --cleanenv \
     --served-model-name qwen38 --host 127.0.0.1 --port 8000 \
     --tensor-parallel-size 2 --moe-backend triton \
     --safetensors-load-strategy eager \
-    --gpu-memory-utilization 0.85 --max-model-len 32768 \
+    --gpu-memory-utilization 0.85 --max-model-len "${QWEN_MAX_MODEL_LEN:-262144}" \
     --max-num-seqs 8 --enable-prefix-caching \
     --limit-mm-per-prompt '{"image":0,"video":0}' \
     --compilation-config '{"cudagraph_capture_sizes":[1,2,4,8],"max_cudagraph_capture_size":8}' \

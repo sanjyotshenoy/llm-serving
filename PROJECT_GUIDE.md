@@ -83,7 +83,14 @@ The user explicitly requires careful GPU use and short jobs.
   rule. The initial implementation also does not support pipeline parallelism.
   Do not allocate three GPUs or multiple nodes assuming aggregate VRAM is enough.
 - Use `eager` safetensors loading on this NFS filesystem.
-- Initial service is **text only**, 32,768 context, maximum eight sequences,
+- **Context ceiling is 262,144**, the checkpoint's `max_position_embeddings`.
+  No `rope_scaling` ships with this checkpoint, so 1M context would require an
+  untested 4x YaRN extrapolation; memory is not the limit. The model is hybrid
+  attention (12 full-attention layers of 48, interval 4), so KV costs only
+  24 KiB/token: 6 GiB at 256K, against ~53 GiB of KV budget on an H200 and
+  ~15 GiB on an RTX6K. Benchmarks still run at 32,768 for comparability.
+- Service is **text only**, **262,144 context** (raised from 32,768 on 2026-09-16;
+  override with `QWEN_MAX_MODEL_LEN`), maximum eight sequences,
   graph capture sizes `[1,2,4,8]`, prefix caching enabled, MTP disabled.
 - Tool parser: `qwen3_xml`; reasoning parser: `qwen3`.
 - Keep model fetching offline inside GPU jobs. Save reusable caches under `cache/`.

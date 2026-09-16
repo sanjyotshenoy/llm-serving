@@ -13,7 +13,7 @@
         "qwen38": {
           "name": "Qwen3.8 Flash Next FP8",
           "limit": {
-            "context": 32768,
+            "context": 262144,
             "output": 8192
           }
         }

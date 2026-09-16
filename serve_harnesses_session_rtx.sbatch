@@ -25,6 +25,23 @@ unset SLURM_MEM_PER_CPU SLURM_MEM_PER_GPU
 # Only one Tailscale identity may run at a time. If a sibling serving job is
 # already up (e.g. an RTX and an H200 request both backfilled), stand down
 # immediately rather than duplicating the shared tailscaled state.
+# A deliberate handover: LLM_SUPERSEDE names an older serving job this one is
+# meant to replace. Verify it is really the user's own serving job before
+# signalling it, then wait for the identity to be released.
+if [[ -n "${LLM_SUPERSEDE:-}" ]]; then
+  ident=$(squeue -M gpu -h -j "$LLM_SUPERSEDE" -o "%u %j" 2>/dev/null | tail -1)
+  if [[ "$ident" == "$USER qwen38-harnesses" ]]; then
+    echo "Superseding serving job $LLM_SUPERSEDE."
+    scancel -M gpu "$LLM_SUPERSEDE" || true
+    for _ in $(seq 1 60); do
+      squeue -M gpu -h -j "$LLM_SUPERSEDE" -o "%T" 2>/dev/null | grep -q . || break
+      sleep 2
+    done
+  else
+    echo "Not superseding $LLM_SUPERSEDE: it is not a running $USER qwen38-harnesses job (got: ${ident:-none})." >&2
+  fi
+fi
+
 peer=$(squeue -M gpu -u "$USER" -h -t RUNNING -n qwen38-harnesses -o "%i" 2>/dev/null | grep -vx "$SLURM_JOB_ID" | head -1 || true)
 if [[ -n "$peer" ]]; then
   echo "Serving job $peer is already running; exiting so the shared Tailscale identity is not duplicated." >&2
