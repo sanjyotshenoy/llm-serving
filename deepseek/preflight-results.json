@@ -1,0 +1,14 @@
+{
+  "gpu_used": false,
+  "status": "passed",
+  "unauthenticated_status": 401,
+  "wrong_token_status": 401,
+  "authenticated_status": 200,
+  "html_bytes": 27724,
+  "session_cookie_received": true,
+  "frontend_boot_present": true,
+  "tailnet_host_login_status": 200,
+  "tailnet_host_cookie_valid": true,
+  "tailnet_api_probe_status": 404,
+  "process_stopped": true
+}

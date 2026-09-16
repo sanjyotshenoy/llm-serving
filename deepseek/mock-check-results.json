@@ -1,0 +1,30 @@
+{
+  "gpu_used": false,
+  "real_model_used": false,
+  "status": "passed",
+  "observed_request": {
+    "path": "/v1/chat/completions",
+    "model": "qwen38",
+    "keys": [
+      "model",
+      "messages",
+      "stream",
+      "stream_options",
+      "max_tokens",
+      "tools",
+      "chat_template_kwargs"
+    ],
+    "chat_template_kwargs": {
+      "enable_thinking": false,
+      "preserve_thinking": true
+    },
+    "max_tokens": 4096
+  },
+  "requests": 2,
+  "request_path": "/v1/chat/completions",
+  "model": "qwen38",
+  "thinking_disabled": true,
+  "citation_policy_in_model_input": true,
+  "tool_schema_count": 25,
+  "output_limit": 4096
+}

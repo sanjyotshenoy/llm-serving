@@ -1,0 +1,42 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "htc-qwen/qwen38",
+  "provider": {
+    "htc-qwen": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "HTC Qwen3.8",
+      "options": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "qwen38": {
+          "name": "Qwen3.8 Flash Next FP8",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "small_model": "htc-qwen/qwen38",
+  "enabled_providers": [
+    "htc-qwen",
+    "anthropic"
+  ],
+  "autoupdate": false,
+  "share": "disabled",
+  "snapshot": false,
+  "watcher": {
+    "ignore": [
+      "weights/**",
+      "containers/**",
+      "cache/**",
+      "tailscale/**",
+      "opencode/**",
+      ".venv/**",
+      "logs/**"
+    ]
+  }
+}

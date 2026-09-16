@@ -1,0 +1,10 @@
+/private/
+/go/
+/go-path/
+/build-cache/
+/tailscale_*_amd64/
+/current
+/*.tgz
+/*.tar.gz
+/tailproxy
+/build.log

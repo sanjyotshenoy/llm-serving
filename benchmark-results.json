@@ -1,0 +1,81 @@
+{
+  "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+  "model_revision": "236dfdf285828023ca3bcd3f37366c58a3469b13",
+  "job_id": "3933102",
+  "node": "gpu-n82",
+  "gpu": "RTX PRO 6000 Blackwell Server Edition 96GB",
+  "gpu_count": 2,
+  "tensor_parallel": 2,
+  "ple_cpu_offload": true,
+  "model_weights_gib_per_gpu": 62.63,
+  "context_limit": 32768,
+  "text_only": true,
+  "mtp": false,
+  "benchmark": {
+    "trials": [
+      {
+        "trial": 1,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.7795220818370581,
+        "stream_decode_seconds": 2.187620436307043,
+        "total_seconds": 2.9672010680660605,
+        "observed_decode_tokens_per_second": 116.56501089854034,
+        "end_to_end_output_tokens_per_second": 86.27659337115759,
+        "finish_reason": "length",
+        "output_preview": "# Analysis of the Benchmark Trial\n\n## What the Program Does\n\nThe listing consists of **100 independent items** (Item 0 through Item 99), each performing the same three operations:\n\n1. Assign a constant value to `x`\n2. Compute `y = x + 1`\n3.",
+        "engine_decode_seconds": 2.188393814023584,
+        "engine_decode_tokens_per_second": 116.52381685870178
+      },
+      {
+        "trial": 2,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.19199887244030833,
+        "stream_decode_seconds": 2.1900836788117886,
+        "total_seconds": 2.3821282810531557,
+        "observed_decode_tokens_per_second": 116.43390728264232,
+        "end_to_end_output_tokens_per_second": 107.46692444574,
+        "finish_reason": "length",
+        "output_preview": "Based on the program listing provided, here is a detailed analysis of the logic, loop invariants, and suggested Python refactorings.\n\n### 1. Analysis of the Program Logic\n\nThe provided listing is **not** a loop in the traditional sense (e.g",
+        "engine_decode_seconds": 2.1904871980659664,
+        "engine_decode_tokens_per_second": 116.41245848190559
+      },
+      {
+        "trial": 3,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.19026779709383845,
+        "stream_decode_seconds": 2.187934006098658,
+        "total_seconds": 2.3782528531737626,
+        "observed_decode_tokens_per_second": 116.54830506277236,
+        "end_to_end_output_tokens_per_second": 107.64204472975601,
+        "finish_reason": "length",
+        "output_preview": "# Analysis of Benchmark Trial 2\n\n## 1. Understanding the Program\n\nThe program consists of **100 independent items** (Item 0 through Item 99), each following the same pattern:\n\n```\nx = N; y = x + 1; assert y > x.\n```\n\nWhere `N` ranges from 0",
+        "engine_decode_seconds": 2.188378443941474,
+        "engine_decode_tokens_per_second": 116.52463526405478
+      }
+    ],
+    "median_engine_decode_tokens_per_second": 116.52381685870178,
+    "median_observed_decode_tokens_per_second": 116.54830506277236,
+    "median_end_to_end_output_tokens_per_second": 107.46692444574,
+    "measurement": "(completion_tokens - 1) / (last visible stream delta time - first visible stream delta time); client-observed approximation; includes API/stream behavior",
+    "settings": {
+      "concurrency": 1,
+      "thinking": false,
+      "output_tokens": 256,
+      "prefix_caching": true,
+      "distinct_prompt_prefixes": true,
+      "mtp": false
+    }
+  },
+  "startup_seconds": 192.03,
+  "successful_job_seconds": 207,
+  "all_attempts_gpu_minutes": 21.0,
+  "all_gpu_jobs_finished": true,
+  "chat_and_tool_call_validation": "passed",
+  "full_agent_harness_validation": "not performed"
+}

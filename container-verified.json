@@ -1,0 +1,17 @@
+{
+  "format": "apptainer-sandbox",
+  "path": "containers/qwen38-rootfs",
+  "vllm_version": "0.1.dev20073+g8e685d198",
+  "torch_version": "2.13.0+cu130",
+  "cuda_build": "13.0",
+  "compiled_architectures": [
+    "sm_75",
+    "sm_80",
+    "sm_86",
+    "sm_90",
+    "sm_100",
+    "sm_120"
+  ],
+  "cpu_runtime_import": "passed",
+  "gpu_inference": "passed on two RTX6Ks, job 3933102"
+}

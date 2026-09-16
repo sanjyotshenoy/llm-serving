@@ -1,0 +1,30 @@
+llm-pi-ai:
+  providers:
+    local-qwen:
+      displayName: Local Qwen (vLLM)
+      apiKeyEnv: DSH_VLLM_API_KEY
+      api: openai-completions
+      baseURL: http://127.0.0.1:8000/v1
+      retryPolicy:
+        mode: normal
+        maxRetries: 0
+      compat:
+        supportsDeveloperRole: false
+        supportsStore: false
+        maxTokensField: max_tokens
+        thinkingFormat: qwen-chat-template
+      models:
+        - id: qwen38
+          name: Qwen3.8 Flash Next FP8 (local)
+          contextWindow: 32768
+          maxTokens: 4096
+          input: [text]
+          reasoningEfforts:
+            off:
+            high: high
+    openai-codex: {}
+    anthropic: {}
+agent-default-model:
+  provider: local-qwen
+  model: qwen38
+  reasoningEffort: off

@@ -1,0 +1,21 @@
+# Model weights (~172.8 GiB). Reconstruct with download_weights.py against
+# the pinned revision in model-manifest.json; the completion record is kept.
+/weights/*
+!/weights/VERIFIED.json
+
+# Apptainer runtime sandbox (~19 GiB). Rebuild with pull_container.sh from
+# the OCI digest recorded in container-manifest.json.
+/containers/
+
+# Local environments, caches, scratch.
+/.venv/
+/cache/
+/tmp/
+__pycache__/
+*.pyc
+
+# Raw job logs and runtime state. The JSON evidence files are kept because
+# the guides cite them as measurement provenance.
+/logs/*
+!/logs/*.json
+*.pid

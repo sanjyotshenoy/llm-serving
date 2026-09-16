@@ -1,0 +1,22 @@
+{
+  "/global/health": {
+    "status": 200,
+    "bytes": 36,
+    "content_type": "application/json"
+  },
+  "/config": {
+    "status": 200,
+    "bytes": 622,
+    "content_type": "application/json"
+  },
+  "/config/providers": {
+    "status": 200,
+    "bytes": 786,
+    "content_type": "application/json"
+  },
+  "/": {
+    "status": 200,
+    "bytes": 2884,
+    "content_type": "text/html"
+  }
+}

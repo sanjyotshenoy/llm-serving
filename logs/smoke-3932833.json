@@ -1,0 +1,10 @@
+{
+  "job_id": "3932833",
+  "status": "failed",
+  "context": 32768,
+  "tensor_parallel": 2,
+  "partition": "rtx6k",
+  "ple_cpu_offload": true,
+  "error": "TimeoutError: Startup deadline reached (420 seconds); no automatic retry.",
+  "elapsed_seconds": 420.71
+}

@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-09-14T16:01:36.983033+00:00",
+  "tailscale_version": "1.102.4",
+  "go_version": "1.27.1",
+  "cpu_host": "htc-n27",
+  "tests": {
+    "api_path_restriction": "passed",
+    "immediate_stream_flush": "passed",
+    "concurrent_identity_rejected": "passed",
+    "private_state_permissions": "passed",
+    "documentation_links": "passed",
+    "shell_and_python_syntax": "passed"
+  },
+  "network_check": {
+    "outbound_udp": true,
+    "ipv4": true,
+    "nearest_relay": "Chicago",
+    "nearest_relay_latency_ms": 11.8
+  },
+  "browser_authentication": "confirmed after account correction",
+  "cross_device_health_check": "passed: user confirmed and one CPU health request logged",
+  "gpu_node_validation": "Tailscale connected on gpu-n77; local models and short chat checks passed",
+  "gpu_jobs_submitted": 1,
+  "authenticated_at": "2026-09-14T16:08:38Z",
+  "tailnet_hostname": "pitt-qwen-svs64.tail079ecc.ts.net",
+  "base_url": "http://pitt-qwen-svs64.tail079ecc.ts.net:8000/v1",
+  "last_checked_at": "2026-09-14T16:10:35.741480+00:00",
+  "serving_job_id": "3943685",
+  "gpu_session_external_request": "not independently observed",
+  "inference_verified_at": "2026-09-14T16:17:07.105481+00:00"
+}

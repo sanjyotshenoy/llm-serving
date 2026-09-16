@@ -1,0 +1,26 @@
+{
+  "job_id": "3943685",
+  "verified_at": "2026-09-14T16:17:07.105481+00:00",
+  "verification_path": "CPU probe within existing Slurm allocation, loopback HTTP",
+  "models": [
+    "qwen38"
+  ],
+  "response": {
+    "role": "assistant",
+    "content": "Local LLM is ready.",
+    "refusal": null,
+    "annotations": null,
+    "audio": null,
+    "function_call": null,
+    "reasoning": null
+  },
+  "usage": {
+    "prompt_tokens": 22,
+    "total_tokens": 29,
+    "completion_tokens": 7,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

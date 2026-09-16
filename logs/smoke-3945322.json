@@ -1,0 +1,12 @@
+{
+  "job_id": "3945322",
+  "status": "failed",
+  "context": 32768,
+  "tensor_parallel": 2,
+  "partition": "h200",
+  "ple_cpu_offload": false,
+  "mtp_tokens": 0,
+  "node": "gpu-n89.crc.pitt.edu",
+  "error": "RuntimeError: Server exited during startup: 1",
+  "elapsed_seconds": 420.05
+}

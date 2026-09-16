@@ -1,0 +1,108 @@
+{
+  "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+  "node": "gpu-n89.crc.pitt.edu",
+  "gpu": "NVIDIA H200 141GB",
+  "gpu_count": 2,
+  "tensor_parallel": 2,
+  "ple_cpu_offload": true,
+  "context_limit": 32768,
+  "settings": {
+    "trials": 5,
+    "prompt_tokens": 2422,
+    "output_tokens": 512,
+    "concurrency": 1,
+    "thinking": false,
+    "temperature": 0
+  },
+  "baseline": {
+    "job_id": "3945533",
+    "mtp_tokens": 0,
+    "median_decode_tokens_per_second": 129.01766832191743,
+    "decode_rate_range": [
+      119.13919821640687,
+      129.9631904017666
+    ],
+    "median_end_to_end_tokens_per_second": 122.60973378720978,
+    "median_ttft_seconds": 0.22457969514653087,
+    "speculation": {
+      "draft_steps": 0,
+      "draft_tokens": 0,
+      "accepted_draft_tokens": 0
+    },
+    "startup_seconds": 417.06,
+    "process_elapsed_seconds": 446.25,
+    "weights_gib_per_gpu": 62.63
+  },
+  "mtp": {
+    "job_id": "3945534",
+    "mtp_tokens": 3,
+    "median_decode_tokens_per_second": 264.28563157018937,
+    "decode_rate_range": [
+      238.78343032277118,
+      268.0434399119629
+    ],
+    "median_end_to_end_tokens_per_second": 228.14888888416527,
+    "median_ttft_seconds": 0.3140486432239413,
+    "speculation": {
+      "draft_steps": 864.0,
+      "draft_tokens": 2592.0,
+      "accepted_draft_tokens": 1702.0,
+      "acceptance_rate": 0.6566358024691358,
+      "mean_accepted_draft_tokens_per_step": 1.9699074074074074
+    },
+    "startup_seconds": 462.05,
+    "process_elapsed_seconds": 481.77,
+    "weights_gib_per_gpu": 64.14
+  },
+  "decode_speedup": 2.048445263409653,
+  "decode_percent_change": 104.84452634096529,
+  "end_to_end_speedup": 1.8607730547732824,
+  "identical_output_hashes": 0,
+  "raw_files": {
+    "baseline": "logs/smoke-3945533.json",
+    "mtp": "logs/smoke-3945534.json"
+  },
+  "limitations": "Five short synthetic coding-explanation prompts, sequential non-thinking requests. Not a long-context, concurrent, or coding-quality evaluation; output hashes are a diagnostic, not proof of losslessness. Shared-node conditions and CPU placement were not identical; no workload-specific H200 tuning. Initial prompt shape compilation can affect first-trial latency; medians include all five trials.",
+  "resource_accounting": {
+    "jobs": [
+      {
+        "job_id": "3945322",
+        "state": "FAILED",
+        "elapsed_seconds": 423,
+        "gpus": 2
+      },
+      {
+        "job_id": "3945341",
+        "state": "CANCELLED",
+        "elapsed_seconds": 0,
+        "gpus": 0
+      },
+      {
+        "job_id": "3945533",
+        "state": "COMPLETED",
+        "elapsed_seconds": 450,
+        "gpus": 2
+      },
+      {
+        "job_id": "3945534",
+        "state": "COMPLETED",
+        "elapsed_seconds": 485,
+        "gpus": 2
+      }
+    ],
+    "gpu_minutes": 45.266666666666666,
+    "successful_pair_gpu_minutes": 31.166666666666668,
+    "allocations_released": true
+  },
+  "rtx_comparison": {
+    "baseline": {
+      "rtx_decode_tokens_per_second": 116.59608650559859,
+      "h200_over_rtx": 1.1065351521530047
+    },
+    "mtp": {
+      "rtx_decode_tokens_per_second": 208.07796627226588,
+      "h200_over_rtx": 1.270127905923383
+    }
+  },
+  "topology": "NV18 on both H200 runs; CPU affinities differ slightly between allocations. RTX6K pair used PIX."
+}

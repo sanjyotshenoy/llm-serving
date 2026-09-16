@@ -1,0 +1,12 @@
+# Installed harness (~382 MiB) — reinstall from install-manifest.json.
+/install/
+/cache/
+# Per-job logs carry DeepSeek launch tokens.
+/logs/
+/mock-home/
+/*.tar.gz
+# Private credential store and per-user runtime state.
+/home/.credentials.yaml
+/home/.anonymous-user-id
+/home/profiles/
+/home/storages/

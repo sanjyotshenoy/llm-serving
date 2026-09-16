@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-09-14T16:38:06.078077+00:00",
+  "tailnet_web_port": 80,
+  "local_opencode_port": 4096,
+  "browser_url": "http://pitt-qwen-svs64.tail079ecc.ts.net",
+  "listener_check": "passed on CPU without root",
+  "proxy_unit_tests": "passed",
+  "gpu_jobs_submitted": 0,
+  "test_process": "stopped"
+}

@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+  "gpu": "NVIDIA H200 141GB",
+  "gpu_count_per_job": 2,
+  "node": "gpu-n89",
+  "baseline_job_id": "3945533",
+  "mtp_job_id": "3945534",
+  "dependency": "afterok:3945533",
+  "mtp_tokens": 3,
+  "hard_limit_seconds_per_job": 600,
+  "maximum_gpu_minutes_total": 54.1,
+  "ple_cpu_offload": true,
+  "trials": 5,
+  "prompt_tokens": 2422,
+  "output_tokens": 512,
+  "concurrency": 1,
+  "thinking": false,
+  "comparison_output": "h200-mtp-benchmark-results.json",
+  "note": "Queued, not measured. MTP dependency is cancelled if baseline fails. No automatic retries.",
+  "previous_attempts": [
+    {
+      "job_id": "3945322",
+      "state": "FAILED",
+      "elapsed_seconds": 423,
+      "gpu_minutes": 14.1,
+      "reason": "CPU offload disabled: compiler autotune OOM, requested 23.84 GiB with 2.95 GiB free."
+    },
+    {
+      "job_id": "3945341",
+      "state": "CANCELLED",
+      "elapsed_seconds": 0
+    }
+  ],
+  "baseline_decode_tokens_per_second": 129.01766832191743,
+  "allocations_released": true,
+  "actual_gpu_minutes_including_failed_attempt": 45.266666666666666
+}

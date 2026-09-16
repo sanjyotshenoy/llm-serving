@@ -1,0 +1,166 @@
+{
+  "job_id": "3933102",
+  "status": "passed",
+  "context": 32768,
+  "tensor_parallel": 2,
+  "partition": "rtx6k",
+  "ple_cpu_offload": true,
+  "startup_seconds": 192.03,
+  "chat_seconds": 1.91,
+  "chat": {
+    "id": "chatcmpl-80de733ed0b45b02",
+    "object": "chat.completion",
+    "created": 1789369362,
+    "model": "qwen38",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "local inference works",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.1.dev20073+g8e685d198-tp2-35d9fc0c",
+    "usage": {
+      "prompt_tokens": 19,
+      "total_tokens": 23,
+      "completion_tokens": 4,
+      "prompt_tokens_details": null,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "tool_call": {
+    "id": "chatcmpl-b2416fcfd1758e46",
+    "object": "chat.completion",
+    "created": 1789369364,
+    "model": "qwen38",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-99a21fb03b9257c5",
+              "type": "function",
+              "function": {
+                "name": "add",
+                "arguments": "{\"a\": 2, \"b\": 3}"
+              }
+            }
+          ],
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.1.dev20073+g8e685d198-tp2-35d9fc0c",
+    "usage": {
+      "prompt_tokens": 300,
+      "total_tokens": 335,
+      "completion_tokens": 35,
+      "prompt_tokens_details": null,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "benchmark": {
+    "trials": [
+      {
+        "trial": 1,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.7795220818370581,
+        "stream_decode_seconds": 2.187620436307043,
+        "total_seconds": 2.9672010680660605,
+        "observed_decode_tokens_per_second": 116.56501089854034,
+        "end_to_end_output_tokens_per_second": 86.27659337115759,
+        "finish_reason": "length",
+        "output_preview": "# Analysis of the Benchmark Trial\n\n## What the Program Does\n\nThe listing consists of **100 independent items** (Item 0 through Item 99), each performing the same three operations:\n\n1. Assign a constant value to `x`\n2. Compute `y = x + 1`\n3.",
+        "engine_decode_seconds": 2.188393814023584,
+        "engine_decode_tokens_per_second": 116.52381685870178
+      },
+      {
+        "trial": 2,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.19199887244030833,
+        "stream_decode_seconds": 2.1900836788117886,
+        "total_seconds": 2.3821282810531557,
+        "observed_decode_tokens_per_second": 116.43390728264232,
+        "end_to_end_output_tokens_per_second": 107.46692444574,
+        "finish_reason": "length",
+        "output_preview": "Based on the program listing provided, here is a detailed analysis of the logic, loop invariants, and suggested Python refactorings.\n\n### 1. Analysis of the Program Logic\n\nThe provided listing is **not** a loop in the traditional sense (e.g",
+        "engine_decode_seconds": 2.1904871980659664,
+        "engine_decode_tokens_per_second": 116.41245848190559
+      },
+      {
+        "trial": 3,
+        "concurrency": 1,
+        "prompt_tokens": 2422,
+        "output_tokens": 256,
+        "ttft_seconds": 0.19026779709383845,
+        "stream_decode_seconds": 2.187934006098658,
+        "total_seconds": 2.3782528531737626,
+        "observed_decode_tokens_per_second": 116.54830506277236,
+        "end_to_end_output_tokens_per_second": 107.64204472975601,
+        "finish_reason": "length",
+        "output_preview": "# Analysis of Benchmark Trial 2\n\n## 1. Understanding the Program\n\nThe program consists of **100 independent items** (Item 0 through Item 99), each following the same pattern:\n\n```\nx = N; y = x + 1; assert y > x.\n```\n\nWhere `N` ranges from 0",
+        "engine_decode_seconds": 2.188378443941474,
+        "engine_decode_tokens_per_second": 116.52463526405478
+      }
+    ],
+    "median_engine_decode_tokens_per_second": 116.52381685870178,
+    "median_observed_decode_tokens_per_second": 116.54830506277236,
+    "median_end_to_end_output_tokens_per_second": 107.46692444574,
+    "measurement": "(completion_tokens - 1) / (last visible stream delta time - first visible stream delta time); client-observed approximation; includes API/stream behavior",
+    "settings": {
+      "concurrency": 1,
+      "thinking": false,
+      "output_tokens": 256,
+      "prefix_caching": true,
+      "distinct_prompt_prefixes": true,
+      "mtp": false
+    }
+  },
+  "elapsed_seconds": 204.04
+}

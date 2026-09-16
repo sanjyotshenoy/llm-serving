@@ -1,0 +1,13 @@
+{
+  "job_id": "3943813",
+  "verified_at": "2026-09-14T16:29:24.667482+00:00",
+  "verification_path": "authenticated OpenCode API on allocated node -> Qwen loopback API",
+  "health": {
+    "healthy": true,
+    "version": "1.18.30"
+  },
+  "model": "htc-qwen/qwen38",
+  "session_id": "ses_f5f3f936effeTwRHDH7cKUfHpB",
+  "response": "\n\nOpenCode is ready.",
+  "error": null
+}
