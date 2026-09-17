@@ -40,8 +40,15 @@ print(d['job_id'], d['node'], d['ssh_port'])
 
 # --- Failsafe 2: that job must still be running. A stale record would send the
 # tunnel to a node that no longer hosts the harnesses.
-squeue -h -j "$CPU_JOB" -o "%T" 2>/dev/null | grep -q RUNNING \
-  || fail "harness job $CPU_JOB is no longer RUNNING; its endpoint record is stale."
+# Advisory only. This job runs on the gpu cluster while the harness job lives on
+# htc, and cross-cluster squeue is not dependable from a compute node: it can
+# return nothing even for a healthy job. The SSH check below is the real
+# liveness test, since the harness job's sshd dies with the job.
+if squeue -M all -h -j "$CPU_JOB" -o "%T" 2>/dev/null | grep -q RUNNING; then
+  echo "Harness job $CPU_JOB confirmed RUNNING."
+else
+  echo "note: could not confirm job $CPU_JOB via squeue from this cluster; relying on the SSH check."
+fi
 
 # --- Failsafe 3: prove SSH works before loading 172 GiB of weights. This turns
 # a 6-minute failure into a 10-second one.
@@ -50,7 +57,7 @@ SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new
           -o ConnectTimeout=15 -o ExitOnForwardFailure=yes
           -o ServerAliveInterval=30 -o ServerAliveCountMax=3)
 ssh "${SSH_OPTS[@]}" "$CPU_NODE" true \
-  || fail "cannot SSH to $CPU_NODE:$SSH_PORT. Check that job $CPU_JOB still runs its sshd."
+  || fail "cannot SSH to $CPU_NODE:$SSH_PORT. The harness job $CPU_JOB is most likely gone or its sshd stopped; restart the persistent CPU job."
 
 # --- Failsafe 4: refuse if something already holds port 8000 there, rather than
 # silently leaving the harnesses pointed at a stale tunnel.
@@ -58,8 +65,25 @@ if ssh "${SSH_OPTS[@]}" "$CPU_NODE" "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'" 
   fail "127.0.0.1:8000 on $CPU_NODE is already in use. Another vLLM job is probably tunnelling there; end it first."
 fi
 
+# --- Failsafe 5: GPU compute nodes are shared, so port 8000 here may belong to
+# another user's job. Bind vLLM to whatever local port is free and tunnel that;
+# the harness side always sees 8000, so nothing downstream changes.
+QWEN_PORT=$(python3 -c "
+import socket
+for p in (8000, 0):
+    s = socket.socket()
+    try:
+        s.bind(('127.0.0.1', p))
+        print(s.getsockname()[1]); s.close(); break
+    except OSError:
+        s.close()
+")
+[[ -n "$QWEN_PORT" ]] || fail "could not find a free local port for vLLM."
+export QWEN_PORT
+[[ "$QWEN_PORT" == "8000" ]] || echo "note: local port 8000 is taken on $(hostname); using $QWEN_PORT instead."
+
 # Reverse tunnel: remote 127.0.0.1:8000 -> this node's loopback vLLM.
-ssh "${SSH_OPTS[@]}" -N -R 8000:127.0.0.1:8000 "$CPU_NODE" &
+ssh "${SSH_OPTS[@]}" -N -R "8000:127.0.0.1:$QWEN_PORT" "$CPU_NODE" &
 TUNNEL_PID=$!
 cleanup() {
   echo "Releasing tunnel."
@@ -72,7 +96,7 @@ trap cleanup EXIT
 # so a still-live process after a short grace period means the forward is real.
 sleep 5
 kill -0 "$TUNNEL_PID" 2>/dev/null || fail "the reverse tunnel died immediately; the remote port was probably refused."
-echo "Tunnel established: ${CPU_NODE}:127.0.0.1:8000 -> $(hostname):8000"
+echo "Tunnel established: ${CPU_NODE}:127.0.0.1:8000 -> $(hostname):$QWEN_PORT"
 
 # MTP is on by default here; unset QWEN_MTP_TOKENS or set it to 0 to disable.
 export QWEN_MTP_TOKENS="${QWEN_MTP_TOKENS:-3}"

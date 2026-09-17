@@ -22,7 +22,7 @@ fail() { echo "harness startup refused: $*" >&2; exit 1; }
 if [[ -f "$ENDPOINT" ]]; then
   prev=$(python3 -c "import json;print(json.load(open('$ENDPOINT')).get('job_id',''))" 2>/dev/null || true)
   if [[ -n "$prev" && "$prev" != "${SLURM_JOB_ID}" ]]; then
-    if squeue -h -j "$prev" -o "%T" 2>/dev/null | grep -q RUNNING; then
+    if squeue -M all -h -j "$prev" -o "%T" 2>/dev/null | grep -q RUNNING; then
       fail "job $prev is already running the harnesses. scancel it first, or remove $ENDPOINT if that is stale."
     fi
     echo "note: clearing stale endpoint record from finished job $prev."
@@ -56,10 +56,10 @@ ssh_port=$(scontrol show job "$SLURM_JOB_ID" 2>/dev/null | grep -oP 'Comment=\K\
 [[ "$ssh_port" =~ ^[0-9]+$ ]] || ssh_port=22
 mkdir -p "$ROOT/tmp"
 umask 077
-python3 - "$ENDPOINT" "$SLURM_JOB_ID" "$(hostname -f)" "$ssh_port" "$remaining" <<'PY'
+python3 - "$ENDPOINT" "$SLURM_JOB_ID" "$(hostname -f)" "$ssh_port" "$remaining" "${SLURM_CLUSTER_NAME:-htc}" <<'PY'
 import json, sys, time
-path, job, node, port, secs = sys.argv[1:6]
-json.dump({'job_id': job, 'node': node, 'ssh_port': int(port),
+path, job, node, port, secs, cluster = sys.argv[1:7]
+json.dump({'job_id': job, 'cluster': cluster, 'node': node, 'ssh_port': int(port),
            'vllm_port': 8000, 'lifetime_seconds': int(secs),
            'started': time.strftime('%Y-%m-%dT%H:%M:%S%z')}, open(path, 'w'), indent=1)
 PY

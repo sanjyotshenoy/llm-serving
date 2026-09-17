@@ -45,7 +45,7 @@ srun --kill-on-bad-exit=1 apptainer exec --nv --cleanenv \
   --env "TORCHINDUCTOR_CACHE_DIR=$PWD/cache/torchinductor" \
   containers/qwen38-rootfs \
   vllm serve "$PWD/weights/Qwen3.8-Flash-Next-FP8" \
-    --served-model-name qwen38 --host 127.0.0.1 --port 8000 \
+    --served-model-name qwen38 --host 127.0.0.1 --port "${QWEN_PORT:-8000}" \
     --tensor-parallel-size 2 --moe-backend triton \
     --safetensors-load-strategy eager \
     --gpu-memory-utilization 0.85 --max-model-len "${QWEN_MAX_MODEL_LEN:-262144}" \
