@@ -33,6 +33,10 @@ def main():
     proxy = server = web = deepseek = None
     use_web = os.environ.get("LLM_OPENCODE") == "1"
     use_deepseek = os.environ.get("LLM_DEEPSEEK") == "1"
+    # LLM_VLLM=0 runs the harnesses and proxy only, for the persistent CPU job.
+    # A GPU job then reaches these harnesses through an SSH reverse tunnel, so
+    # their 127.0.0.1:8000 configuration stays correct without modification.
+    use_vllm = os.environ.get("LLM_VLLM", "1") == "1"
     def interrupted(signum, frame):
         raise KeyboardInterrupt
     for sig in (signal.SIGTERM, signal.SIGINT):
@@ -66,17 +70,24 @@ def main():
                 time.sleep(0.25)
             else:
                 raise RuntimeError('Tailscale not ready in 30 seconds; authenticate on CPU first. Log: ' + str(logpath))
-            server = subprocess.Popen(['bash', str(ROOT/'serve_rtx.sbatch')], cwd=ROOT, start_new_session=True)
-            print('Tailscale connected; starting vLLM. Wait for API readiness in this job log.', flush=True)
+            if use_vllm:
+                server = subprocess.Popen(['bash', str(ROOT/'serve_rtx.sbatch')], cwd=ROOT, start_new_session=True)
+                print('Tailscale connected; starting vLLM. Wait for API readiness in this job log.', flush=True)
+            else:
+                print('Harness-only mode: no vLLM here. Start a GPU job with', flush=True)
+                print('serve_rtx_tunnel.sbatch, which reverse-tunnels its vLLM to this node.', flush=True)
             print('Session lifetime limit: ' + duration, flush=True)
-            while proxy.poll() is None and server.poll() is None and (web is None or web.poll() is None) and (deepseek is None or deepseek.poll() is None):
+            while (proxy.poll() is None
+                   and (server is None or server.poll() is None)
+                   and (web is None or web.poll() is None)
+                   and (deepseek is None or deepseek.poll() is None)):
                 time.sleep(0.5)
-            if server.poll() is not None:
+            if server is not None and server.poll() is not None:
                 return server.returncode
             if proxy.poll() == 0:
                 print('Tailscale session limit reached; releasing the serving job.', flush=True)
                 return 0
-            raise RuntimeError('Tailscale or a web harness stopped; releasing the inference job.')
+            raise RuntimeError('Tailscale or a web harness stopped; releasing the job.')
     finally:
         # Ignore repeated termination while bounded cleanup completes.
         signal.signal(signal.SIGTERM, signal.SIG_IGN)

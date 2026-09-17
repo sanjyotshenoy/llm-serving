@@ -18,7 +18,7 @@ llm-pi-ai:
           name: Qwen3.8 Flash Next FP8 (local)
           contextWindow: 262144
           maxTokens: 4096
-          input: [text]
+          input: [ text ]
           reasoningEfforts:
             off:
             high: high
@@ -27,4 +27,4 @@ llm-pi-ai:
 agent-default-model:
   provider: local-qwen
   model: qwen38
-  reasoningEffort: off
+  reasoningEffort: high
