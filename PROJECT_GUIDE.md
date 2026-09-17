@@ -255,6 +255,17 @@ The user can access model `qwen38` at
 available. Validation evidence: `logs/serve-tailnet-3943685-validation.json`.
 See [Tailscale handoff](project_memory/tailscale_access.md).
 
+**Requested but not yet done:** install the DeepSeek plugin hub,
+`dsh plugin --profile web add @czj-git/dsh-plugin-hub` (asked 2026-09-17).
+Run it through `deepseek_server.py`'s `environment()` with
+`deepseek/install/tools/node_modules/.bin` on PATH so `pnpm` is found, not as
+a bare `dsh`. Applying a plugin needs a restart of the whole harness stack,
+which regenerates the DeepSeek launch token, so do it while no GPU job is
+serving and hand the user the new token. Verify ports 3080 and 4096 are
+listening afterwards: the previously requested `dsh-mobile-ui` plugin
+installed fine and then crashed DSH at startup, taking OpenCode and the
+Tailscale proxy down with it.
+
 **Next work when requested:** run a full OpenCode session; separately validate
 Codex Responses streaming/tools; measure realistic longer prompts or thinking
 workloads; evaluate alternate hardware or MTP with bounded measurements.
