@@ -98,7 +98,8 @@ if ! mkdir "$CLAIM" 2>/dev/null; then
   mkdir "$CLAIM" 2>/dev/null || stand_down "could not take the session claim"
 fi
 echo "$SLURM_JOB_ID" > "$CLAIM/job"
-trap 'rm -rf "$CLAIM"' EXIT
+# EXIT alone does not fire when Slurm cancels the job, so name the signals too.
+trap 'rm -rf "$CLAIM"' EXIT INT TERM HUP
 echo "Session claim taken by job $SLURM_JOB_ID."
 
 # Won the race: cancel our own still-queued siblings so they do not start later,
@@ -138,8 +139,9 @@ cleanup() {
   echo "Releasing tunnel."
   kill "$TUNNEL_PID" 2>/dev/null || true
   wait "$TUNNEL_PID" 2>/dev/null || true
+  rm -rf "$CLAIM"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM HUP
 
 # --- Failsafe 5: ExitOnForwardFailure makes ssh exit if the remote bind fails,
 # so a still-live process after a short grace period means the forward is real.
