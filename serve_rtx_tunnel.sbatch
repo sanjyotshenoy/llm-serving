@@ -59,10 +59,59 @@ SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new
 ssh "${SSH_OPTS[@]}" "$CPU_NODE" true \
   || fail "cannot SSH to $CPU_NODE:$SSH_PORT. The harness job $CPU_JOB is most likely gone or its sshd stopped; restart the persistent CPU job."
 
-# --- Failsafe 4: refuse if something already holds port 8000 there, rather than
-# silently leaving the harnesses pointed at a stale tunnel.
-if ssh "${SSH_OPTS[@]}" "$CPU_NODE" "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'" 2>/dev/null; then
-  fail "127.0.0.1:8000 on $CPU_NODE is already in use. Another vLLM job is probably tunnelling there; end it first."
+# --- Failsafe 4: first-to-start-wins. Several of these jobs may sit queued on
+# different partitions so that whichever the scheduler reaches first gives a
+# session. Exactly one may serve, because they share the harness node's port
+# 8000. This job therefore either CLAIMS the slot and cancels its still-queued
+# siblings, or stands down cleanly (exit 0, not a failure) if another is serving.
+# Set LLM_RACE=0 to keep the siblings and only stand down.
+stand_down() {
+  echo "Standing down: $*"
+  echo "Another vLLM session already holds 127.0.0.1:8000 on $CPU_NODE."
+  exit 0
+}
+
+# A handover leaves the outgoing tunnel holding the port for a few seconds, so
+# allow a short grace period before concluding another session is really live.
+grace=60
+waited=0
+while ssh "${SSH_OPTS[@]}" "$CPU_NODE" "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000'" 2>/dev/null; do
+  if [[ "$waited" -ge "$grace" ]]; then
+    stand_down "port 8000 still busy after ${grace}s"
+  fi
+  [[ "$waited" == 0 ]] && echo "Port 8000 busy on $CPU_NODE; allowing ${grace}s in case a previous session is tearing down."
+  sleep 10
+  waited=$((waited + 10))
+done
+[[ "$waited" == 0 ]] || echo "Port released after ${waited}s."
+
+# Atomic claim, so two jobs starting in the same instant cannot both proceed.
+# mkdir either succeeds or fails; it never half-creates.
+CLAIM="$ROOT/tmp/vllm-session.claim"
+if ! mkdir "$CLAIM" 2>/dev/null; then
+  holder=$(cat "$CLAIM/job" 2>/dev/null || true)
+  if [[ -n "$holder" ]] && squeue -M gpu -h -j "$holder" -o "%T" 2>/dev/null | grep -q RUNNING; then
+    stand_down "job $holder holds the session claim"
+  fi
+  echo "note: clearing a stale claim from job ${holder:-unknown}."
+  rm -rf "$CLAIM"
+  mkdir "$CLAIM" 2>/dev/null || stand_down "could not take the session claim"
+fi
+echo "$SLURM_JOB_ID" > "$CLAIM/job"
+trap 'rm -rf "$CLAIM"' EXIT
+echo "Session claim taken by job $SLURM_JOB_ID."
+
+# Won the race: cancel our own still-queued siblings so they do not start later,
+# find the port taken and waste their slot. Only PENDING jobs, only this job
+# name, only this user - never anything else.
+if [[ "${LLM_RACE:-1}" == "1" ]]; then
+  siblings=$(squeue -M gpu -h -u "$USER" -n qwen38-vllm-tunnel -t PENDING -o "%i" 2>/dev/null | grep -vx "$SLURM_JOB_ID" || true)
+  if [[ -n "$siblings" ]]; then
+    for sib in $siblings; do
+      echo "Cancelling queued sibling job $sib (this session won the race)."
+      scancel -M gpu "$sib" || true
+    done
+  fi
 fi
 
 # --- Failsafe 5: GPU compute nodes are shared, so port 8000 here may belong to
