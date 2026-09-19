@@ -136,7 +136,8 @@ export QWEN_PORT
 ssh "${SSH_OPTS[@]}" -N -R "8000:127.0.0.1:$QWEN_PORT" "$CPU_NODE" &
 TUNNEL_PID=$!
 cleanup() {
-  echo "Releasing tunnel."
+  echo "Releasing tunnel and session claim."
+  [[ -n "${VLLM_PID:-}" ]] && kill "$VLLM_PID" 2>/dev/null || true
   kill "$TUNNEL_PID" 2>/dev/null || true
   wait "$TUNNEL_PID" 2>/dev/null || true
   rm -rf "$CLAIM"
@@ -152,4 +153,10 @@ echo "Tunnel established: ${CPU_NODE}:127.0.0.1:8000 -> $(hostname):$QWEN_PORT"
 # MTP is on by default here; unset QWEN_MTP_TOKENS or set it to 0 to disable.
 export QWEN_MTP_TOKENS="${QWEN_MTP_TOKENS:-3}"
 echo "Starting vLLM. The harnesses will return connection errors until it is ready."
-bash "$ROOT/serve_rtx.sbatch"
+# Run vLLM in the background and wait on it. Bash defers trap handling until the
+# current FOREGROUND command returns, so running this in the foreground means a
+# Slurm TERM/KILL at the time limit never runs the cleanup traps and the session
+# claim leaks. With wait, signals are handled immediately.
+bash "$ROOT/serve_rtx.sbatch" &
+VLLM_PID=$!
+wait "$VLLM_PID"

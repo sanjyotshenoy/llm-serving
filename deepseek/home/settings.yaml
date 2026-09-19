@@ -17,7 +17,7 @@ llm-pi-ai:
         - id: qwen38
           name: Qwen3.8 Flash Next FP8 (local)
           contextWindow: 262144
-          maxTokens: 4096
+          maxTokens: 16384
           input: [ text ]
           reasoningEfforts:
             off:
