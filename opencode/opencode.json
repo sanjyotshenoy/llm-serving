@@ -14,7 +14,7 @@
           "name": "Qwen3.8 Flash Next FP8",
           "limit": {
             "context": 262144,
-            "output": 8192
+            "output": 32768
           }
         }
       }
