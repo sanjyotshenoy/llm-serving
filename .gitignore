@@ -19,3 +19,6 @@ __pycache__/
 /logs/*
 !/logs/*.json
 *.pid
+
+# Root-level job logs (the cputunnel wrapper writes here).
+/tunnel_cpu*.log

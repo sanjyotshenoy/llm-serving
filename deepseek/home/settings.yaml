@@ -27,4 +27,3 @@ llm-pi-ai:
 agent-default-model:
   provider: local-qwen
   model: qwen38
-  reasoningEffort: high

@@ -71,6 +71,29 @@ stand_down() {
   exit 0
 }
 
+# LLM_TAKEOVER=1 inverts the default: instead of standing down when another
+# session is live, end it and take over. Use it to upgrade a running session onto
+# better hardware. Only ever targets this user's own RUNNING qwen38-vllm-tunnel
+# jobs, verified by name and owner before signalling.
+if [[ "${LLM_TAKEOVER:-0}" == "1" ]]; then
+  incumbents=$(squeue -M gpu -h -u "$USER" -n qwen38-vllm-tunnel -t RUNNING -o "%i" 2>/dev/null | grep -vx "$SLURM_JOB_ID" || true)
+  for inc in $incumbents; do
+    ident=$(squeue -M gpu -h -j "$inc" -o "%u %j" 2>/dev/null | tail -1)
+    if [[ "$ident" == "$USER qwen38-vllm-tunnel" ]]; then
+      echo "Taking over from running session $inc."
+      scancel -M gpu "$inc" || true
+    else
+      echo "note: not cancelling $inc, it is not a running $USER qwen38-vllm-tunnel job (got: ${ident:-none})." >&2
+    fi
+  done
+  if [[ -n "$incumbents" ]]; then
+    for _ in $(seq 1 60); do
+      squeue -M gpu -h -u "$USER" -n qwen38-vllm-tunnel -t RUNNING -o "%i" 2>/dev/null | grep -vx "$SLURM_JOB_ID" | grep -q . || break
+      sleep 2
+    done
+  fi
+fi
+
 # A handover leaves the outgoing tunnel holding the port for a few seconds, so
 # allow a short grace period before concluding another session is really live.
 grace=60
