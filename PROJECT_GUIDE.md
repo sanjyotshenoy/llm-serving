@@ -158,6 +158,16 @@ limit, hardware, offload, and warmup conditions alongside token rates.
 
 ## Current Status
 
+**Standalone sessions for lab members (2026-10-09):** at the user's request,
+other `djishnu` group members can serve Qwen3.8 under their own Slurm user from
+this tree's read-only weights/container: `standalone.sh` +
+`serve_standalone.sbatch`, state in their own `~/.llm-serving`. Independent of
+the harness, its claim and its endpoint record. `serve_rtx.sbatch` gained an
+optional `LLM_CACHE_DIR` (default unchanged). No permission changes were needed.
+This repository itself is not shared with them. Dry-run/offline tested only;
+no real GPU session yet. See [STANDALONE.md](STANDALONE.md) and
+documentation/10-09-2026.md.
+
 **Last updated:** 2026-09-15
 
 **Claude route added to both harnesses (2026-09-15). DSH is signed in and
@@ -293,6 +303,7 @@ See [full MTP report](MTP_BENCHMARK.md).
 | `deepseek/import_pi_auth.mjs` | Import a pi-ai OAuth grant (`openai-codex` default, or `anthropic`) into DSH without printing it |
 | `deepseek/home/AGENTS.md`, `deepseek/home/settings.yaml` | Personal evidence policy and local Qwen settings |
 | `PROJECT_GUIDE.md` | Canonical shared project/agent guide |
+| `standalone.sh`, `serve_standalone.sbatch`, `STANDALONE.md` | Per-user Qwen sessions for other lab members from the shared weights |
 | `AGENTS.md`, `CLAUDE.md` | Symlinks to the canonical guide |
 | `README.md` | User-facing launch, tunnel, and benchmark instructions |
 | `project_memory/MEMORY.md` | Portable handoff index |

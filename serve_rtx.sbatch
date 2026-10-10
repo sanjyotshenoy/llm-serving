@@ -28,21 +28,28 @@ if [[ "${QWEN_MTP_TOKENS:-0}" != "0" ]]; then
   mtp_args=(--speculative-config "{\"method\":\"mtp\",\"num_speculative_tokens\":${QWEN_MTP_TOKENS}}")
   printf 'MTP speculative decoding enabled: %s draft tokens.\n' "${QWEN_MTP_TOKENS}"
 fi
+# Writable compile/runtime caches. Defaults to this tree; serve_standalone.sbatch
+# points it at the submitting user's own directory, since only the owner can
+# write here and other users read the weights and container read-only.
+CACHE="${LLM_CACHE_DIR:-$PWD/cache}"
+mkdir -p "$CACHE"
+cache_bind=()
+[[ "$CACHE" == "$PWD"/* ]] || cache_bind=(--bind "$CACHE:$CACHE")
 test -f weights/VERIFIED.json
 test -d containers/qwen38-rootfs/.singularity.d
 hostname
 printf 'Endpoint on allocated node: http://127.0.0.1:8000/v1\n'
 srun --kill-on-bad-exit=1 apptainer exec --nv --cleanenv \
-  --bind "$PWD:$PWD" \
-  --env "HF_HOME=$PWD/cache/huggingface" \
+  --bind "$PWD:$PWD" "${cache_bind[@]}" \
+  --env "HF_HOME=$CACHE/huggingface" \
   --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
   --env VLLM_PLE_CPU_OFFLOAD=1 \
   --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES" \
-  --env "TRITON_CACHE_DIR=$PWD/cache/triton" \
-  --env "VLLM_CACHE_ROOT=$PWD/cache/vllm" \
-  --env "XDG_CACHE_HOME=$PWD/cache" \
-  --env "CUDA_CACHE_PATH=$PWD/cache/cuda" \
-  --env "TORCHINDUCTOR_CACHE_DIR=$PWD/cache/torchinductor" \
+  --env "TRITON_CACHE_DIR=$CACHE/triton" \
+  --env "VLLM_CACHE_ROOT=$CACHE/vllm" \
+  --env "XDG_CACHE_HOME=$CACHE" \
+  --env "CUDA_CACHE_PATH=$CACHE/cuda" \
+  --env "TORCHINDUCTOR_CACHE_DIR=$CACHE/torchinductor" \
   containers/qwen38-rootfs \
   vllm serve "$PWD/weights/Qwen3.8-Flash-Next-FP8" \
     --served-model-name qwen38 --host 127.0.0.1 --port "${QWEN_PORT:-8000}" \
