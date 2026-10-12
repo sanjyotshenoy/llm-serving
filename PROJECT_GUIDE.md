@@ -180,151 +180,112 @@ limit, hardware, offload, and warmup conditions alongside token rates.
 
 ## Current Status
 
-**Standalone sessions for lab members (2026-10-09):** at the user's request,
-other `djishnu` group members can serve Qwen3.8 under their own Slurm user from
-this tree's read-only weights/container: `standalone.sh` +
-`serve_standalone.sbatch`, state in their own `~/.llm-serving`. Independent of
-the harness, its claim and its endpoint record. `serve_rtx.sbatch` gained an
-optional `LLM_CACHE_DIR` (default unchanged). No permission changes were needed.
-This repository itself is not shared with them. Dry-run/offline tested only;
-no real GPU session yet. See [STANDALONE.md](STANDALONE.md) and
-documentation/10-09-2026.md.
+**Last updated:** 2026-10-12
 
-**Last updated:** 2026-09-15
+Entries are grouped by topic, not chronology. Per-session narratives live in
+`documentation/<MM-DD-YYYY>.md` and the Session History table at the end of this
+guide; this section records only what is still true. **Treat anything about a
+running job as historical until re-checked against Slurm.**
 
-**Claude route added to both harnesses (2026-09-15). DSH is signed in and
-validated live; OpenCode is configured but only takes a raw API key.**
-`anthropic: {}` is active in DSH's `deepseek/home/settings.yaml` (same
-pattern as `openai-codex`) and `"anthropic"` is in OpenCode's
-`enabled_providers`. `deepseek/import_pi_auth.mjs` now takes a provider
-argument so it can import either grant. Both harnesses' existing CPU-only
-preflight checks pass with the new routes present.
+### What works
 
-DSH sign-in completed the same cluster CLI flow used for ChatGPT
-(`pi-ai login anthropic`, PKCE via `claude.ai/oauth/authorize` with a
-manual-paste redirect since the browser is on another machine, then
-`import_pi_auth.mjs anthropic`). The grant is stored at
-`llm-pi-ai/anthropic` in DSH's private credential store, mode 600. A real
-headless DSH request through the `anthropic` route
-(`claude-haiku-4-5`, disposable test `DSH_HOME` pointed at the same
-credential store, durable `settings.yaml` untouched) returned the exact
-requested text — this Claude Pro/Max subscription route works. Local Qwen
-stays the default model.
+**Serving.** Qwen3.8-Flash-Next-FP8 on two RTX6Ks or two H200s, 262,144 context,
+MTP optional. The split architecture (since 2026-09-17) keeps the harnesses in a
+persistent CPU job while a GPU job runs only vLLM and reverse-tunnels it to
+`127.0.0.1:8000` on the harness node.
 
-OpenCode's own subscription OAuth turned out not to be reachable: despite
-the installed 1.18.30 binary's bundled UI string
-`provider.connect.title.anthropicProMax` = "Sign in with Claude Pro/Max",
-live-testing all three ways to reach it (`auth login -p anthropic`, `auth
-login` with interactive provider selection, and the TUI's own "Connect a
-provider" dialog) only ever offers **"Anthropic (API key)"** — no OAuth
-option appears anywhere in this build. OpenCode's Anthropic route needs a
-real `ANTHROPIC_API_KEY`-style key (separate from the Claude Pro/Max
-credential DSH now uses) before it will work; none was supplied, so
-OpenCode's Claude route is configured but not yet signed in. See
-[DeepSeek guide](DEEPSEEK.md) and [OpenCode guide](OPENCODE.md).
+**Three API protocols, all on the same port:**
 
-**DeepSeek Harness installed (2026-09-15):** `0.1.5-rc.1`, local Qwen route,
-persistent evidence/citation policy, CPU web/auth and mock-model checks passed.
-`serve_harnesses_rtx.sbatch` starts both OpenCode (4096) and DeepSeek (3080)
-against one vLLM server, with two RTX6Ks and a ten-minute limit. No GPU job
-submitted for installation. Real DeepSeek-to-Qwen tool use remains untested.
-See [DeepSeek guide](DEEPSEEK.md).
+| Protocol | Route | Status |
+|---|---|---|
+| OpenAI | `/v1/chat/completions` | validated; both harnesses use it |
+| **Anthropic** | `/v1/messages` | **validated 2026-10-12** — Claude Code can drive the local model with no proxy; see "Launch and harness entry points" |
+| Cohere | present in this build | never examined |
 
-**ChatGPT subscription route added (2026-09-15):** the DSH pi-ai adapter's
-`openai-codex` route is activated and its catalog includes GPT-6 Astra. Because
-the current Models page cannot initiate OAuth, use the headless device-code flow
-and `deepseek/import_pi_auth.mjs`; the resulting grant belongs in the private
-DSH credential store. Login and a real DSH GPT-6 Astra request passed using the
-ChatGPT subscription; Astra requires reasoning `low` or higher in this adapter.
-Local Qwen remains the default. No GPU allocation was used.
+Codex Responses API compatibility remains untested.
 
-**H200 comparison complete:** two H200s, CPU embedding offload, baseline
-129.02 / MTP3 264.29 decode tokens/s (2.048×). Jobs 3945533/3945534 COMPLETED;
-all allocations released. Including the failed initial no-offload attempt,
-45.27 GPU-minutes used. See [H200 report](H200_MTP_BENCHMARK.md).
+**Harnesses.** OpenCode (port 4096, password in `opencode/private/`) and DeepSeek
+Harness (port 3080, launch token regenerated per job). DSH additionally has
+working Claude Pro/Max and ChatGPT subscription routes (both signed in and
+validated with real requests, 2026-09-15). OpenCode's Anthropic route is
+configured but **unauthenticated** — that build only accepts a raw API key, not
+subscription OAuth, confirmed by testing all three sign-in surfaces.
 
-**Current browser port:** reverted to **4096** at user request. Use
-`http://pitt-qwen-svs64.tail079ecc.ts.net:4096` on the next serving launch.
-Historical port-80 session notes below describe earlier runs.
+**Standalone sessions (2026-10-09).** Other `djishnu` members can serve Qwen under
+their own Slurm user from this tree's read-only weights via `standalone.sh` +
+`serve_standalone.sbatch`, state in their own `~/.llm-serving`, independent of the
+harness and its endpoint record. Dry-run/offline tested only; no real GPU session
+yet. See [STANDALONE.md](STANDALONE.md).
 
-**Latest requested test session:** job `3944057` on gpu-n80, two RTX6Ks,
-started 12:56:17 Eastern on 2026-09-14. OpenCode-to-Qwen check passed at
-13:00:41. Browser URL: `http://pitt-qwen-svs64.tail079ecc.ts.net:4096`.
-Automatic stop around 13:06 Eastern; check Slurm for current availability.
-Evidence: `logs/opencode-3944057-validation.json`.
+### Validated measurements
 
-**Inference and benchmark validated.** Job `3933102` completed on two RTX6Ks on
-`gpu-n82`. Chat returned `local inference works`, tool parsing produced
-`add(a=2,b=3)`, and all three streaming trials passed.
+Two RTX6Ks, CPU embedding offload, concurrency 1, 2,422 input / 256 output tokens,
+thinking off, text only (job `3933102`):
 
-| Metric | Validated result |
+| Metric | Result |
 |---|---:|
 | Median engine decode rate | 116.524 tokens/s |
 | Median client streaming decode rate | 116.548 tokens/s |
 | Median end-to-end output rate | 107.467 tokens/s |
 | Median time to first visible token | 0.192 seconds |
-| Successful startup | 192 seconds |
-| Successful job duration | 207 seconds |
-| GPU time across all initial attempts | 21 GPU-minutes |
+| Cold startup | 192 seconds |
 
-Settings: concurrency 1, three trials, 2,422 input / 256 output tokens, thinking off,
-text only, no MTP, two-GPU TP with CPU embedding offload.
+**MTP speedups**, matched conditions, 512-output non-thinking trials:
 
-**At the last verified handoff, all GPU allocations were released.** Recheck Slurm
-before relying on that statement in a later session. All weights and the runtime
-are local. Serving and benchmark scripts are available; no persistent server was
-left running. This guide's creation required no GPU job.
+| Hardware | Baseline | MTP3 | Gain |
+|---|---:|---:|---|
+| 2x RTX6K | 116.60 tok/s | 208.08 tok/s | 1.785x, 67.77% acceptance |
+| 2x H200 | 129.02 tok/s | 264.29 tok/s | 2.048x |
 
-**Tailscale setup added:** official 1.102.4 tsnet proxy, private persistent login,
-CPU-only health-check mode, and a bounded Slurm wrapper. Browser authentication
-is confirmed after correcting the account, and the user confirmed a laptop
-health check. Requested serving job `3943685` started on `gpu-n77` around
-12:13 Eastern on 2026-09-14, with two RTX6Ks and a ten-minute hard limit.
-Tailscale reconnected and a local chat request passed at 12:17:07 Eastern.
-The user can access model `qwen38` at
-`http://pitt-qwen-svs64.tail079ecc.ts.net:8000/v1` until the proxy/job ends around
-12:23 Eastern. Recheck Slurm before assuming this short-lived session is still
-available. Validation evidence: `logs/serve-tailnet-3943685-validation.json`.
-See [Tailscale handoff](project_memory/tailscale_access.md).
+Reports: [MTP](MTP_BENCHMARK.md), [H200](H200_MTP_BENCHMARK.md). Output hashes
+differ between MTP and baseline; this does **not** establish deterministic
+equality or coding quality. No benchmark here measures long-context behaviour —
+all used 2,422-token prompts despite the 262,144 configured ceiling.
 
-**GLM-5.3-Flash is downloaded and verified but has never served.** Both 2026-09-26/27
-attempts died in KV cache setup: `--kv-cache-dtype fp8` is incompatible with this
-model's MLA attention. The checkpoint is pure NoPE (`qk_rope_head_dim = 0`), so
-the `fp8_ds_mla` kernel — which hardcodes `pe_dim == 64` — can never apply to it.
-`glm53/serve.sbatch` now passes `fp8_e4m3` (untested); if that fails too, drop
-`--kv-cache-dtype` for `bfloat16`. Target 4x H200 TP4 (+44.9 GiB headroom), not
-RTX6K: TP4 there leaves only +4.4 GiB, and three of nine RTX6K nodes are
-down/draining. See documentation/10-12-2026.md.
+### Known broken or unverified
 
-**Requested but not yet done:** install the DeepSeek plugin hub,
-`dsh plugin --profile web add @czj-git/dsh-plugin-hub` (asked 2026-09-17).
-Run it through `deepseek_server.py`'s `environment()` with
-`deepseek/install/tools/node_modules/.bin` on PATH so `pnpm` is found, not as
-a bare `dsh`. Applying a plugin needs a restart of the whole harness stack,
-which regenerates the DeepSeek launch token, so do it while no GPU job is
-serving and hand the user the new token. Verify ports 3080 and 4096 are
-listening afterwards: the previously requested `dsh-mobile-ui` plugin
-installed fine and then crashed DSH at startup, taking OpenCode and the
-Tailscale proxy down with it.
+**GLM-5.3-Flash is downloaded and verified but has never served.** Both
+2026-09-26/27 attempts died in KV cache setup: `--kv-cache-dtype fp8` is
+incompatible with this model's MLA attention. The checkpoint is pure NoPE
+(`qk_rope_head_dim = 0`), so the `fp8_ds_mla` kernel — which hardcodes
+`pe_dim == 64` — can never apply. `glm53/serve.sbatch` now passes `fp8_e4m3`
+(**untested**); if that fails too, drop `--kv-cache-dtype` for `bfloat16`. Target
+4x H200 TP4 (+44.9 GiB headroom), not RTX6K: TP4 there leaves only +4.4 GiB, and
+three of nine RTX6K nodes are down/draining. See documentation/10-12-2026.md.
 
-**Next work when requested:** run a full OpenCode session; separately validate
-Codex Responses streaming/tools; measure realistic longer prompts or thinking
-workloads; evaluate alternate hardware or MTP with bounded measurements.
+**Never validated:** real coding-task quality on any model here, long-context
+behaviour, DeepSeek-to-Qwen tool use in anger, and a full Claude Code session
+against the Anthropic route (protocol proven, model behaviour not).
 
-**OpenCode browser added:** [OPENCODE.md](OPENCODE.md) documents the password-
-protected Tailscale UI on port 80. Requested job `3943813` started on gpu-n77
-at 12:26:45 Eastern on 2026-09-14 with the same ten-minute limit. CPU auth/UI/
-provider checks passed; the authenticated OpenCode-to-Qwen message check
-passed at 12:29:24 Eastern, returning "OpenCode is ready.". The session
-automatically stops around 12:36 Eastern; recheck current job state.
-Passwords are stored only under `opencode/private/` and must not enter docs.
+### Requested but not yet done
 
-**MTP comparison complete (2026-09-14):** same-node MTP3 decode 208.08 versus
-116.60 tokens/s baseline (**1.785×**), 67.77% draft acceptance, five sequential
-2,422-input/512-output non-thinking trials. Jobs 3944551/3944602 completed and
-released, 18.53 GPU-minutes total. Output hashes differed; this does not validate
-deterministic equality or coding quality. Serving defaults remain MTP-off.
-See [full MTP report](MTP_BENCHMARK.md).
+**DeepSeek plugin hub:** `dsh plugin --profile web add @czj-git/dsh-plugin-hub`
+(asked 2026-09-17). Run it through `deepseek_server.py`'s `environment()` with
+`deepseek/install/tools/node_modules/.bin` on PATH so `pnpm` is found, not as a
+bare `dsh`. Applying a plugin restarts the whole harness stack and regenerates the
+DeepSeek launch token, so do it while no GPU job is serving and hand the user the
+new token. **Verify ports 3080 and 4096 afterwards:** the previously requested
+`dsh-mobile-ui` plugin installed cleanly and then crashed DSH at startup, taking
+OpenCode and the Tailscale proxy down with it.
+
+**Next work when requested:** a full OpenCode session; Codex Responses
+streaming/tools; realistic longer prompts or thinking workloads; alternate
+hardware or MTP with bounded measurements.
+
+### Operational reminders
+
+- **The harness job expires weekly** (6-day walltime). On restart the DeepSeek
+  token, the node's sshd port, and the Claude/Codex remote-control identities all
+  change; OpenCode's password and the Tailscale hostname do not. Do not submit GPU
+  jobs before the harness has re-registered its endpoint record.
+- **Both tunnel scripts must pin `--clusters=htc`.** Left unpinned they have
+  drifted to the smp cluster, where the QOS does not exist.
+- Browser port is **4096**; older notes describing port 80 are historical.
+- Tailscale: one shared identity may run at a time. Setup, credential handling
+  and validation history are in [TAILSCALE.md](TAILSCALE.md) and
+  [project_memory/tailscale_access.md](project_memory/tailscale_access.md).
+- At the last verified handoff all GPU allocations were released. Recheck Slurm
+  before relying on that in a later session.
 
 ## Key Files
 
@@ -398,3 +359,10 @@ itself authorize creating a repository, publishing changes, or spending GPU time
 | 2026-09-15 | Activated DSH's ChatGPT/Codex OAuth route and added a private headless-login import path; GPT-6 Astra appears in the installed catalog | [Session notes](documentation/09-15-2026.md) |
 | 2026-09-15 | Added Claude/Anthropic as a selectable provider in both harnesses (DSH `anthropic` pi-ai route, OpenCode `enabled_providers`); generalized the OAuth-grant importer; CPU preflight passed on both; sign-in left for the user, no live Claude request yet | [Session notes](documentation/09-15-2026.md) |
 | 2026-09-15 | Completed DSH's Claude Pro/Max sign-in live (browser step done together with the user) and validated a real headless request; attempted OpenCode's equivalent sign-in three ways and found this build only offers API-key entry for Anthropic, not the OAuth its bundled UI strings suggest — corrected the docs | [Session notes](documentation/09-15-2026.md) |
+| 2026-09-16 | Context raised 32,768 to 262,144 after establishing the real ceiling is `max_position_embeddings`, not memory (hybrid attention, 24 KiB/token KV); MTP and configurable session length added to serving | [Session notes](documentation/09-16-2026.md) |
+| 2026-09-17 | Split architecture: harnesses moved to the persistent CPU job, GPU jobs carry only vLLM and reverse-tunnel to it; first-to-start-wins race so jobs can be queued on several partitions safely | [Session notes](documentation/09-16-2026.md) |
+| 2026-09-24 | Harness job found to expire weekly; remote controls repointed to axlotl-kg; Codex `~/.codex` lock traced to the VS Code ChatGPT extension rather than a duplicate tunnel job | [Session notes](documentation/09-16-2026.md) |
+| 2026-09-26 | `LLM_TAKEOVER` added to preempt a running session onto better hardware, validated live; `cpu.sh` pinned to the htc cluster after jobs drifted to smp | [Session notes](documentation/09-16-2026.md) |
+| 2026-10-04 | GLM-5.3-Flash serving tree moved into this project (327 GB, same filesystem, 5 ms); `cpu_long.sh` pinned to htc after its QOS was rejected on smp | [Session notes](documentation/10-12-2026.md) |
+| 2026-10-09 | Standalone per-user Qwen sessions for other lab members from the shared read-only weights | [STANDALONE.md](STANDALONE.md) |
+| 2026-10-12 | Native Anthropic Messages API found and validated live (messages, tools, `tool_result` round-trip, streaming, streaming tool calls) so Claude Code can drive the local model with no proxy; GLM's never-served failure diagnosed to FP8 KV cache versus pure-NoPE MLA | [Session notes](documentation/10-12-2026.md) |
