@@ -127,6 +127,28 @@ launching `serve_tailscale_rtx.sbatch`; one shared identity may run at a time.
 full coding-agent session. Tools run where the harness runs; inference runs on
 the GPU node. Codex Responses API compatibility is still untested.
 
+**This build also serves a native Anthropic Messages API**, so Claude Code can
+drive the local model with no proxy or translation layer. `POST /v1/messages`
+and `/v1/messages/count_tokens` are registered unconditionally by
+`vllm/entrypoints/generate/api_router.py` — no flag required.
+
+```bash
+export ANTHROPIC_BASE_URL=http://pitt-qwen-svs64.tail079ecc.ts.net:8000
+export ANTHROPIC_AUTH_TOKEN=local        # ignored by vLLM; the client requires one
+export ANTHROPIC_MODEL=qwen38
+claude
+```
+
+Verified live on 2026-10-12 against job 4354144: non-streaming messages, a tool
+call returning a well-formed `tool_use` block, a `tool_result` round-trip
+answered from the tool output, streaming text, and **streaming tool calls whose
+`input_json_delta` fragments reassemble to valid JSON**. Two caveats: thinking is
+always on through this route and counts against `max_tokens` (the
+`chat_template_kwargs` trick from the OpenAI route is unavailable), and only the
+protocol is proven — Claude Code's real system prompt and tool schemas are far
+larger than those tests, so expect weaker multi-step behaviour from a model this
+size, not wire-format failures. See documentation/10-12-2026.md.
+
 ## Benchmark interpretation
 
 Report concurrency, actual prompt/output lengths, thinking settings, context
@@ -265,6 +287,15 @@ The user can access model `qwen38` at
 available. Validation evidence: `logs/serve-tailnet-3943685-validation.json`.
 See [Tailscale handoff](project_memory/tailscale_access.md).
 
+**GLM-5.3-Flash is downloaded and verified but has never served.** Both 2026-09-26/27
+attempts died in KV cache setup: `--kv-cache-dtype fp8` is incompatible with this
+model's MLA attention. The checkpoint is pure NoPE (`qk_rope_head_dim = 0`), so
+the `fp8_ds_mla` kernel — which hardcodes `pe_dim == 64` — can never apply to it.
+`glm53/serve.sbatch` now passes `fp8_e4m3` (untested); if that fails too, drop
+`--kv-cache-dtype` for `bfloat16`. Target 4x H200 TP4 (+44.9 GiB headroom), not
+RTX6K: TP4 there leaves only +4.4 GiB, and three of nine RTX6K nodes are
+down/draining. See documentation/10-12-2026.md.
+
 **Requested but not yet done:** install the DeepSeek plugin hub,
 `dsh plugin --profile web add @czj-git/dsh-plugin-hub` (asked 2026-09-17).
 Run it through `deepseek_server.py`'s `environment()` with
@@ -328,6 +359,7 @@ See [full MTP report](MTP_BENCHMARK.md).
 | `container-manifest.json`, `container-verified.json` | Runtime provenance and validation |
 | `containers/qwen38-rootfs`, `pull_container.sh` | Executable runtime and reconstruction entry point |
 | `opencode.example.json` | Optional OpenCode provider configuration |
+| `glm53/` | GLM-5.3-Flash serving tree: weights and container are git-ignored; has never served successfully |
 | `logs/`, `cache/`, `tmp/`, `weights/` | Outputs, reusable caches, scratch, and checkpoint data |
 
 ## Cross-agent continuity

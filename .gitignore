@@ -22,3 +22,9 @@ __pycache__/
 
 # Root-level job logs (the cputunnel wrapper writes here).
 /tunnel_cpu*.log
+
+# GLM-5.3-Flash serving tree: weights, container and caches are local artifacts.
+/glm53/weights/
+/glm53/containers/
+/glm53/cache/
+/glm53/logs/
