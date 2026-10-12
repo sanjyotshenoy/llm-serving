@@ -211,6 +211,18 @@ validated with real requests, 2026-09-15). OpenCode's Anthropic route is
 configured but **unauthenticated** — that build only accepts a raw API key, not
 subscription OAuth, confirmed by testing all three sign-in surfaces.
 
+**Sun Room demo (2026-10-12).** A live multi-agent demo for showing orchestration
+to an audience, on **Tailscale port 7000**. Five agents with distinct
+personalities hold a steerable group conversation on the local model; a director
+picks who speaks, two can speak concurrently, agents can stay silent, and the
+sidebar shows vLLM's own concurrency and throughput counters. It ends with an
+agent posting to Slack — **gated behind an explicit confirmation**, since that
+targets a real channel and pings a real person. Started by `LLM_DEMO=1` with the
+harness stack; the Tailscale proxy was rebuilt with a `--demo` flag to expose the
+port. Credentials live in the git-ignored `private/slack.env`. The production
+webhook is installed but **has never been fired**. See
+[project_memory/sunroom_demo.md](project_memory/sunroom_demo.md).
+
 **Standalone sessions (2026-10-09).** Other `djishnu` members can serve Qwen under
 their own Slurm user from this tree's read-only weights via `standalone.sh` +
 `serve_standalone.sbatch`, state in their own `~/.llm-serving`, independent of the
@@ -321,6 +333,9 @@ hardware or MTP with bounded measurements.
 | `containers/qwen38-rootfs`, `pull_container.sh` | Executable runtime and reconstruction entry point |
 | `opencode.example.json` | Optional OpenCode provider configuration |
 | `glm53/` | GLM-5.3-Flash serving tree: weights and container are git-ignored; has never served successfully |
+| `sunroom_server.py`, `sunroom_personas.py` | The Sun Room multi-agent demo (Tailscale port 7000) and all its content |
+| `demo_server.py`, `demo_multiagent.py` | Earlier generic fan-out/fan-in demo: browser and terminal versions |
+| `private/` | Secrets for the demo (Slack webhook, mention IDs) — git-ignored, mode 600 |
 | `logs/`, `cache/`, `tmp/`, `weights/` | Outputs, reusable caches, scratch, and checkpoint data |
 
 ## Cross-agent continuity
@@ -365,4 +380,5 @@ itself authorize creating a repository, publishing changes, or spending GPU time
 | 2026-09-26 | `LLM_TAKEOVER` added to preempt a running session onto better hardware, validated live; `cpu.sh` pinned to the htc cluster after jobs drifted to smp | [Session notes](documentation/09-16-2026.md) |
 | 2026-10-04 | GLM-5.3-Flash serving tree moved into this project (327 GB, same filesystem, 5 ms); `cpu_long.sh` pinned to htc after its QOS was rejected on smp | [Session notes](documentation/10-12-2026.md) |
 | 2026-10-09 | Standalone per-user Qwen sessions for other lab members from the shared read-only weights | [STANDALONE.md](STANDALONE.md) |
+| 2026-10-12 | Built the Sun Room: a live, steerable five-agent demo on the local model with a director model for turn-taking, measured concurrency in the UI, and a confirmation-gated Slack post as its ending | [Sun Room](project_memory/sunroom_demo.md) |
 | 2026-10-12 | Native Anthropic Messages API found and validated live (messages, tools, `tool_result` round-trip, streaming, streaming tool calls) so Claude Code can drive the local model with no proxy; GLM's never-served failure diagnosed to FP8 KV cache versus pure-NoPE MLA | [Session notes](documentation/10-12-2026.md) |

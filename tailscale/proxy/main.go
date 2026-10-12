@@ -84,6 +84,7 @@ func run() error {
 	mode := flag.String("mode", "login", "login, check (CPU only), or proxy")
 	webCredentials := flag.String("web-credentials", "", "Enable authenticated OpenCode on Tailscale port 4096 using this private credentials JSON")
 	deepseek := flag.Bool("deepseek", false, "Expose the native-authenticated DeepSeek web UI on Tailscale port 3080")
+	demo := flag.Bool("demo", false, "Expose the multi-agent demo UI on Tailscale port 7000")
 	duration := flag.Duration("duration", 15*time.Minute, "Maximum process lifetime, including authentication")
 	flag.Parse()
 	if *state == "" || !filepath.IsAbs(*state) {
@@ -191,6 +192,24 @@ func run() error {
 		defer dsServer.Close()
 		go func() { done <- dsServer.Serve(dsListener) }()
 		fmt.Println("DeepSeek browser URL: http://" + host + ":3080 (native sign-in link required)")
+	}
+
+	// Multi-agent demo UI. FlushInterval -1 matters: the page streams
+	// server-sent events, which buffering would stall.
+	if *demo {
+		if *mode != "proxy" {
+			return errors.New("demo listener requires proxy mode")
+		}
+		target, _ := url.Parse("http://127.0.0.1:7000")
+		demoListener, err := node.Listen("tcp", ":7000")
+		if err != nil {
+			return err
+		}
+		defer demoListener.Close()
+		demoServer := &http.Server{Handler: deepseekProxy(target), ReadHeaderTimeout: 15 * time.Second, IdleTimeout: 300 * time.Second}
+		defer demoServer.Close()
+		go func() { done <- demoServer.Serve(demoListener) }()
+		fmt.Println("Demo browser URL: http://" + host + ":7000")
 	}
 	go func() { done <- server.Serve(listener) }()
 	fmt.Printf("Tailscale %s listener ready on port 8000; lifetime limit %s.\n", *mode, *duration)

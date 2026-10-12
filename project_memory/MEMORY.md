@@ -18,6 +18,9 @@ Portable context for `/vast/djishnu/sanjyot-vast/llm-serving` only.
 - [MTP benchmark](mtp_benchmark.md): paired RTX6K FP8 speculative-decoding
   measurements, acceptance counters, resource use, and limitations.
 
+- [Sun Room demo](sunroom_demo.md): the multi-agent demo on port 7000 — how a turn
+  works, the tuning that mattered, and the gated Slack action.
+
 Entry points: [Project guide](../PROJECT_GUIDE.md), [Launch instructions](../README.md),
 [Initial session notes](../documentation/09-14-2026.md).
 

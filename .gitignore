@@ -28,3 +28,6 @@ __pycache__/
 /glm53/containers/
 /glm53/cache/
 /glm53/logs/
+
+# Secrets for the Sun Room demo (Slack webhook).
+/private/

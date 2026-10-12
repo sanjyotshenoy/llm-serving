@@ -30,9 +30,11 @@ def main():
         raise SystemExit('Authenticate on CPU first: ./tailscale_session.sh --mode login')
     os.umask(0o077)
     logpath = ROOT/'tailscale/private'/('proxy-' + os.environ['SLURM_JOB_ID'] + '.log')
-    proxy = server = web = deepseek = None
+    proxy = server = web = deepseek = demo = None
     use_web = os.environ.get("LLM_OPENCODE") == "1"
     use_deepseek = os.environ.get("LLM_DEEPSEEK") == "1"
+    # Multi-agent demo UI on Tailscale port 7000; off unless asked for.
+    use_demo = os.environ.get("LLM_DEMO") == "1"
     # LLM_VLLM=0 runs the harnesses and proxy only, for the persistent CPU job.
     # A GPU job then reaches these harnesses through an SSH reverse tunnel, so
     # their 127.0.0.1:8000 configuration stays correct without modification.
@@ -56,6 +58,12 @@ def main():
                         cwd=ROOT, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
                 proxy_command += ['--deepseek']
                 print('DeepSeek launch details are in its private per-job log.', flush=True)
+            if use_demo:
+                demolog = ROOT/'logs'/('demo-' + os.environ['SLURM_JOB_ID'] + '.log')
+                with demolog.open('w') as output:
+                    demo = subprocess.Popen([str(ROOT/'.venv/bin/python'), '-u', str(ROOT/'sunroom_server.py')],
+                        cwd=ROOT, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+                proxy_command += ['--demo']
             proxy = subprocess.Popen(proxy_command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, cwd=ROOT)
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
@@ -64,7 +72,7 @@ def main():
                 content = logpath.read_text()
                 if 'Tailscale proxy listener ready' in content:
                     for line in content.splitlines():
-                        if line.startswith(('Tailscale authenticated.', 'OpenCode browser URL:', 'DeepSeek browser URL:')):
+                        if line.startswith(('Tailscale authenticated.', 'OpenCode browser URL:', 'DeepSeek browser URL:', 'Demo browser URL:')):
                             print(line, flush=True)
                     break
                 time.sleep(0.25)
@@ -80,7 +88,8 @@ def main():
             while (proxy.poll() is None
                    and (server is None or server.poll() is None)
                    and (web is None or web.poll() is None)
-                   and (deepseek is None or deepseek.poll() is None)):
+                   and (deepseek is None or deepseek.poll() is None)
+                   and (demo is None or demo.poll() is None)):
                 time.sleep(0.5)
             if server is not None and server.poll() is not None:
                 return server.returncode
@@ -92,6 +101,7 @@ def main():
         # Ignore repeated termination while bounded cleanup completes.
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        stop(demo)
         stop(deepseek)
         stop(web)
         stop(server)
