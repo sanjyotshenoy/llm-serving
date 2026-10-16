@@ -180,7 +180,7 @@ limit, hardware, offload, and warmup conditions alongside token rates.
 
 ## Current Status
 
-**Last updated:** 2026-10-16
+**Last updated:** 2026-10-16 (orchestrator pre-flight)
 
 Entries are grouped by topic, not chronology. Per-session narratives live in
 `documentation/<MM-DD-YYYY>.md` and the Session History table at the end of this
@@ -228,6 +228,14 @@ their own Slurm user from this tree's read-only weights via `standalone.sh` +
 `serve_standalone.sbatch`, state in their own `~/.llm-serving`, independent of the
 harness and its endpoint record. Dry-run/offline tested only; no real GPU session
 yet. See [STANDALONE.md](STANDALONE.md).
+
+**Multi-agent orchestrator (2026-10-16, design + pre-flight done, no code yet).**
+A human-in-the-loop system to drive Opus/Qwen/GPT-6 agents against `revampp` in a
+git worktree, watched in a browser on port 7000. Settled design, measured context
+floors and the mandatory `--strict-mcp-config` finding are in
+[project_memory/multiagent_orchestrator.md](project_memory/multiagent_orchestrator.md);
+the execution plan is at `~/.claude/plans/staged-nibbling-scroll.md`. **It reuses
+the Sun Room's port, so the two cannot run at once.**
 
 **Lab-meeting deck (2026-10-12).** A 17-slide 16:9 talk explaining LLM agents,
 MCP and multi-agent orchestration, with the Sun Room as its worked example and a
@@ -396,3 +404,4 @@ itself authorize creating a repository, publishing changes, or spending GPU time
 | 2026-10-12 | Built the Sun Room: a live, steerable five-agent demo on the local model with a director model for turn-taking, measured concurrency in the UI, and a confirmation-gated Slack post as its ending | [Sun Room](project_memory/sunroom_demo.md) |
 | 2026-10-12 | Native Anthropic Messages API found and validated live (messages, tools, `tool_result` round-trip, streaming, streaming tool calls) so Claude Code can drive the local model with no proxy; GLM's never-served failure diagnosed to FP8 KV cache versus pure-NoPE MLA | [Session notes](documentation/10-12-2026.md) |
 | 2026-10-16 | Lab-meeting deck on agents, MCP and multi-agent orchestration written up (it lives only as an Artifact, not in the repo); confirmed the harness job expired on schedule 2026-10-15 and recorded the restart order | [Session notes](documentation/10-16-2026.md) |
+| 2026-10-16 | Multi-agent orchestrator designed and pre-flighted: revampp curated-committed and worktree-ready, harness resized to 16 CPU/64 GB and repointed at revampp, probes settled `CLAUDE_CONFIG_DIR` and a 310 s hook hold, and `--strict-mcp-config` found to cut a tool-using turn from 102k to 9.3k tokens (62x cost) | [Session notes](documentation/10-16-2026.md) |

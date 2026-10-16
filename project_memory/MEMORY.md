@@ -25,6 +25,11 @@ Portable context for `/vast/djishnu/sanjyot-vast/llm-serving` only.
   multi-agent orchestration — it lives only as a Claude Artifact, not in this
   repository; structure, the claims it makes, and how to revise it.
 
+- [Multi-agent orchestrator](multiagent_orchestrator.md): the in-progress
+  human-in-the-loop system driving agents against revampp in a worktree —
+  settled design, the measured `--strict-mcp-config` finding (94k tokens and 62x
+  cost per tool-using turn), probe results, and exactly where the build stopped.
+
 Entry points: [Project guide](../PROJECT_GUIDE.md), [Launch instructions](../README.md),
 [Initial session notes](../documentation/09-14-2026.md).
 

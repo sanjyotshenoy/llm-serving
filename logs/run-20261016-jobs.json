@@ -1,0 +1,42 @@
+{
+  "run": "20261016",
+  "purpose": "multi-agent orchestrator build: Qwen endpoint for Executor B + concurrency benchmark",
+  "jobs": [
+    {
+      "id": "11957425",
+      "cluster": "htc",
+      "name": "llm_remote_control",
+      "role": "persistent harness (resized 8CPU/32G -> 16CPU/64G)",
+      "node": "htc-n56.crc.pitt.edu",
+      "cpus": 16,
+      "mem": "64G",
+      "gpus": 0,
+      "walltime": "6-00:00:00",
+      "submitted": "2026-10-16T02:05-0400",
+      "started": "2026-10-16T02:08:23-0400",
+      "outcome": "RUNNING"
+    },
+    {
+      "id": "4402507",
+      "cluster": "gpu",
+      "name": "qwen38-vllm-tunnel",
+      "role": "vLLM serving, reverse-tunnelled to the harness node",
+      "partition": "rtx6k",
+      "gpus": 2,
+      "walltime": "12:00:00",
+      "submitted": "2026-10-16T02:29-0400",
+      "started": "2026-10-16T02:2x-0400",
+      "outcome": "CANCELLED by user request",
+      "node": "gpu-n77",
+      "elapsed": "00:07:27",
+      "measurements": "none - cancelled before benchmarking",
+      "notes": "vLLM served qwen38 with MTP3 and tunnelled to htc-n56 successfully; session claim did not clear on kill and was removed manually after confirming the holder was not RUNNING"
+    }
+  ],
+  "notes": [
+    "One allocation at a time; no LLM_RACE sibling submitted.",
+    "qos=short MaxWall is 1-00:00:00, so 12h needs no override.",
+    "Authorised by the user 2026-10-16.",
+    "All GPU allocations released 2026-10-16T02:3x."
+  ]
+}
