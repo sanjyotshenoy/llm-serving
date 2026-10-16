@@ -180,7 +180,7 @@ limit, hardware, offload, and warmup conditions alongside token rates.
 
 ## Current Status
 
-**Last updated:** 2026-10-12
+**Last updated:** 2026-10-16
 
 Entries are grouped by topic, not chronology. Per-session narratives live in
 `documentation/<MM-DD-YYYY>.md` and the Session History table at the end of this
@@ -228,6 +228,13 @@ their own Slurm user from this tree's read-only weights via `standalone.sh` +
 `serve_standalone.sbatch`, state in their own `~/.llm-serving`, independent of the
 harness and its endpoint record. Dry-run/offline tested only; no real GPU session
 yet. See [STANDALONE.md](STANDALONE.md).
+
+**Lab-meeting deck (2026-10-12).** A 17-slide 16:9 talk explaining LLM agents,
+MCP and multi-agent orchestration, with the Sun Room as its worked example and a
+schematic of how it runs. It lives **only as a Claude Artifact**, not in this
+repository — <https://claude.ai/artifact/FnCQRa29X62KoQgukK1o1q> — and is private
+until shared. Structure, the arguments it makes, the palette, and how to revise
+it are in [project_memory/lab_meeting_deck.md](project_memory/lab_meeting_deck.md).
 
 ### Validated measurements
 
@@ -298,6 +305,12 @@ hardware or MTP with bounded measurements.
   [project_memory/tailscale_access.md](project_memory/tailscale_access.md).
 - At the last verified handoff all GPU allocations were released. Recheck Slurm
   before relying on that in a later session.
+- **As of 2026-10-16 the harness stack is down.** Job `11846788` hit its six-day
+  limit at `2026-10-15T16:02:27`, so OpenCode, DeepSeek, the Sun Room, the
+  Tailscale proxy and both remote controls have stopped, and
+  `tmp/harness-endpoint.json` still points at the dead node. Clear that record,
+  resubmit `~/vsc_setup/cpu_long.sh`, and wait for a fresh record before any GPU
+  job. See documentation/10-16-2026.md.
 
 ## Key Files
 
@@ -382,3 +395,4 @@ itself authorize creating a repository, publishing changes, or spending GPU time
 | 2026-10-09 | Standalone per-user Qwen sessions for other lab members from the shared read-only weights | [STANDALONE.md](STANDALONE.md) |
 | 2026-10-12 | Built the Sun Room: a live, steerable five-agent demo on the local model with a director model for turn-taking, measured concurrency in the UI, and a confirmation-gated Slack post as its ending | [Sun Room](project_memory/sunroom_demo.md) |
 | 2026-10-12 | Native Anthropic Messages API found and validated live (messages, tools, `tool_result` round-trip, streaming, streaming tool calls) so Claude Code can drive the local model with no proxy; GLM's never-served failure diagnosed to FP8 KV cache versus pure-NoPE MLA | [Session notes](documentation/10-12-2026.md) |
+| 2026-10-16 | Lab-meeting deck on agents, MCP and multi-agent orchestration written up (it lives only as an Artifact, not in the repo); confirmed the harness job expired on schedule 2026-10-15 and recorded the restart order | [Session notes](documentation/10-16-2026.md) |
