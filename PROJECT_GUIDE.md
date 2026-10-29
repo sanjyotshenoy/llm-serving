@@ -180,7 +180,7 @@ limit, hardware, offload, and warmup conditions alongside token rates.
 
 ## Current Status
 
-**Last updated:** 2026-10-16 (orchestrator pre-flight)
+**Last updated:** 2026-10-28 (out-of-tree launchers, plan and memory copied into the repo)
 
 Entries are grouped by topic, not chronology. Per-session narratives live in
 `documentation/<MM-DD-YYYY>.md` and the Session History table at the end of this
@@ -217,8 +217,8 @@ personalities hold a steerable group conversation on the local model; a director
 picks who speaks, two can speak concurrently, agents can stay silent, and the
 sidebar shows vLLM's own concurrency and throughput counters. It ends with an
 agent posting to Slack — **gated behind an explicit confirmation**, since that
-targets a real channel and pings a real person. Started by `LLM_DEMO=1` with the
-harness stack; the Tailscale proxy was rebuilt with a `--demo` flag to expose the
+targets a real channel and pings a real person. Off by default since 2026-10-18; start it with
+`~/vsc_setup/cpu_long_demo.sh` (which sets `LLM_DEMO=1`); the Tailscale proxy was rebuilt with a `--demo` flag to expose the
 port. Credentials live in the git-ignored `private/slack.env`. The production
 webhook is installed but **has never been fired**. See
 [project_memory/sunroom_demo.md](project_memory/sunroom_demo.md).
@@ -234,7 +234,7 @@ A human-in-the-loop system to drive Opus/Qwen/GPT-6 agents against `revampp` in 
 git worktree, watched in a browser on port 7000. Settled design, measured context
 floors and the mandatory `--strict-mcp-config` finding are in
 [project_memory/multiagent_orchestrator.md](project_memory/multiagent_orchestrator.md);
-the execution plan is at `~/.claude/plans/staged-nibbling-scroll.md`. **It reuses
+the execution plan is [project_memory/plans/multiagent_orchestrator_plan.md](project_memory/plans/multiagent_orchestrator_plan.md). **It reuses
 the Sun Room's port, so the two cannot run at once.**
 
 **Lab-meeting deck (2026-10-12).** A 17-slide 16:9 talk explaining LLM agents,
@@ -313,12 +313,12 @@ hardware or MTP with bounded measurements.
   [project_memory/tailscale_access.md](project_memory/tailscale_access.md).
 - At the last verified handoff all GPU allocations were released. Recheck Slurm
   before relying on that in a later session.
-- **As of 2026-10-16 the harness stack is down.** Job `11846788` hit its six-day
-  limit at `2026-10-15T16:02:27`, so OpenCode, DeepSeek, the Sun Room, the
-  Tailscale proxy and both remote controls have stopped, and
-  `tmp/harness-endpoint.json` still points at the dead node. Clear that record,
-  resubmit `~/vsc_setup/cpu_long.sh`, and wait for a fresh record before any GPU
-  job. See documentation/10-16-2026.md.
+- **Harness job `12035451`** on htc-1024-n0 (2026-10-25 01:45, 6-day limit),
+  4 CPU / 16 GB, Sun Room demo **off**. The Claude and Codex remote controls open in
+  **`revampp`** (`PROJECT_DIR` in `~/vsc_setup/cpu_long.sh`). Codex re-signed-in 2026-10-25
+  after the 2026-10-22 VS Code sign-out; if signed out again, use `codex-run login
+  --device-auth` in the tmux `codex` window. **Avoid htc-n90**: its NFS locking
+  returns ENOLCK. See documentation/10-25-2026.md.
 
 ## Key Files
 
@@ -357,6 +357,8 @@ hardware or MTP with bounded measurements.
 | `sunroom_server.py`, `sunroom_personas.py` | The Sun Room multi-agent demo (Tailscale port 7000) and all its content |
 | `demo_server.py`, `demo_multiagent.py` | Earlier generic fan-out/fan-in demo: browser and terminal versions |
 | `private/` | Secrets for the demo (Slack webhook, mention IDs) — git-ignored, mode 600 |
+| `cluster/` | Copies of the `~/vsc_setup/` Slurm launchers (`cpu_long.sh` harness job, `cpu_long_demo.sh`, `cpu.sh`); the live copies are what Slurm runs |
+| `project_memory/plans/`, `project_memory/claude_code_memory/` | Orchestrator execution plan and Claude Code's auto-memory notes, copied into the repo 2026-10-28 |
 | `logs/`, `cache/`, `tmp/`, `weights/` | Outputs, reusable caches, scratch, and checkpoint data |
 
 ## Cross-agent continuity
@@ -405,3 +407,9 @@ itself authorize creating a repository, publishing changes, or spending GPU time
 | 2026-10-12 | Native Anthropic Messages API found and validated live (messages, tools, `tool_result` round-trip, streaming, streaming tool calls) so Claude Code can drive the local model with no proxy; GLM's never-served failure diagnosed to FP8 KV cache versus pure-NoPE MLA | [Session notes](documentation/10-12-2026.md) |
 | 2026-10-16 | Lab-meeting deck on agents, MCP and multi-agent orchestration written up (it lives only as an Artifact, not in the repo); confirmed the harness job expired on schedule 2026-10-15 and recorded the restart order | [Session notes](documentation/10-16-2026.md) |
 | 2026-10-16 | Multi-agent orchestrator designed and pre-flighted: revampp curated-committed and worktree-ready, harness resized to 16 CPU/64 GB and repointed at revampp, probes settled `CLAUDE_CONFIG_DIR` and a 310 s hook hold, and `--strict-mcp-config` found to cut a tool-using turn from 102k to 9.3k tokens (62x cost) | [Session notes](documentation/10-16-2026.md) |
+| 2026-10-17 | Cancelled harness job `11957425` and resubmitted as `11966348` with the remote controls repointed revampp -> train-igloo; ports 3080/4096/7000 verified, endpoint record fresh | [Session notes](documentation/10-17-2026.md) |
+| 2026-10-18 | Harness job cut from 16/64 to 4 CPU/16 GB after a node failure left it stuck pending (measured need ~0.02 cores, 2.7 GB); Sun Room demo now opt-in via a separate `cpu_long_demo.sh` | [Session notes](documentation/10-18-2026.md) |
+| 2026-10-19 | Harness repointed to revampp-correlates (`11988619`); Codex blocked by the VS Code ChatGPT extension's lock | [Session notes](documentation/10-19-2026.md) |
+| 2026-10-22 | Signing out of the VS Code extension found to keep its lock **and** delete the shared `~/.codex/auth.json`; Codex device-code sign-in left pending | [Session notes](documentation/10-22-2026.md) |
+| 2026-10-25 | Harness moved to revampp (`12035451`, htc-1024-n0); first attempt on htc-n90 failed because that node's NFS locking returns ENOLCK | [Session notes](documentation/10-25-2026.md) |
+| 2026-10-28 | Repo made self-contained for GitHub: `~/vsc_setup` launchers into `cluster/`, orchestrator plan and Claude Code memory into `project_memory/`; committed DeepSeek chat sessions untracked | [Session notes](documentation/10-28-2026.md) |

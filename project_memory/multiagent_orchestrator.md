@@ -10,7 +10,7 @@ against `/vast/djishnu/sanjyot-vast/revampp` in a git worktree, watched and
 steered from a browser. **Design is settled and pre-flight is done; no
 orchestrator code has been written yet.**
 
-Full plan: `/ihome/djishnu/svs64/.claude/plans/staged-nibbling-scroll.md`.
+Full plan: [plans/multiagent_orchestrator_plan.md](plans/multiagent_orchestrator_plan.md) (copied from `~/.claude/plans/staged-nibbling-scroll.md`).
 That file is the execution reference — read it first.
 
 ## Settled decisions

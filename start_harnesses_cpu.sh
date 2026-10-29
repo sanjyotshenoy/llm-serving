@@ -71,8 +71,9 @@ echo "GPU side: env -u SLURM_MEM_PER_CPU -u SLURM_MEM_PER_GPU sbatch serve_rtx_t
 export LLM_VLLM=0
 export LLM_OPENCODE=1
 export LLM_DEEPSEEK=1
-export LLM_DEMO=1
+# Sun Room demo (port 7000) only when asked for: ~/vsc_setup/cpu_long_demo.sh.
+export LLM_DEMO="${LLM_DEMO:-0}"
 # Slack credentials for the Sun Room demo, if configured. Kept out of git.
-[[ -f "$ROOT/private/slack.env" ]] && . "$ROOT/private/slack.env"
+if [[ "$LLM_DEMO" == 1 && -f "$ROOT/private/slack.env" ]]; then . "$ROOT/private/slack.env"; fi
 export LLM_SESSION_DURATION="${remaining}s"
 exec "$ROOT/.venv/bin/python" -u "$ROOT/serve_with_tailscale.py"

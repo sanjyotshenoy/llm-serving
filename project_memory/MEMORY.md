@@ -30,6 +30,15 @@ Portable context for `/vast/djishnu/sanjyot-vast/llm-serving` only.
   settled design, the measured `--strict-mcp-config` finding (94k tokens and 62x
   cost per tool-using turn), probe results, and exactly where the build stopped.
 
+- [Orchestrator execution plan](plans/multiagent_orchestrator_plan.md): the
+  full milestone plan, copied 2026-10-28 from `~/.claude/plans/staged-nibbling-scroll.md`.
+
+- [Claude Code memory](claude_code_memory/MEMORY.md): verbatim copies (2026-10-28)
+  of the auto-memory notes Claude Code kept outside the repo: harness weekly
+  expiry, the Codex NFS lock holders (incl. the VS Code extension and ENOLCK
+  nodes), the split architecture, MCP token cost, and the pending DSH plugin hub.
+  The originals in `~/.claude/projects/` remain the ones Claude Code updates.
+
 Entry points: [Project guide](../PROJECT_GUIDE.md), [Launch instructions](../README.md),
 [Initial session notes](../documentation/09-14-2026.md).
 
